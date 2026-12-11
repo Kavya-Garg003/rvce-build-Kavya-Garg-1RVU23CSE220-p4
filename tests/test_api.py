@@ -29,3 +29,10 @@ def test_rules(query, cod_allowed, reason_code):
 ])
 def test_bad_input(query):
     assert client.get(f"/serviceability?{query}").status_code == 400
+
+
+def test_ui_root():
+    resp = client.get("/")
+    assert resp.status_code == 200
+    assert "text/html" in resp.content_type
+    assert b"/serviceability" in resp.data

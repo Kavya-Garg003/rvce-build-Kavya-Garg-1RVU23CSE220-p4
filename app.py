@@ -1,5 +1,5 @@
-"""HTTP layer: one endpoint."""
-from flask import Flask, jsonify, request
+"""HTTP layer: UI root and serviceability endpoint."""
+from flask import Flask, jsonify, render_template, request
 
 import policy
 from repository import load_pincodes
@@ -11,6 +11,10 @@ def create_app():
     app = Flask(__name__)
     app.json.sort_keys = False
     pincodes = load_pincodes()  # in memory: O(1) lookup
+
+    @app.get("/")
+    def index():
+        return render_template("index.html")
 
     @app.get("/serviceability")
     def serviceability():

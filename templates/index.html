@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pincode Serviceability & COD Checker</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #121932;
+      --surface-2: #192244;
+      --border: #28345f;
+      --text: #eef2ff;
+      --muted: #9aa7cc;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --ok-bg: rgba(16, 185, 129, 0.14);
+      --ok-text: #34d399;
+      --ok-border: rgba(52, 211, 153, 0.35);
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --warn-text: #fbbf24;
+      --warn-border: rgba(251, 191, 36, 0.35);
+      --err-bg: rgba(244, 63, 94, 0.14);
+      --err-text: #fb7185;
+      --err-border: rgba(251, 113, 133, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top, #172042 0%, var(--bg) 60%);
+      color: var(--text);
+      padding: 32px 16px 48px;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 24px;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #a5b4fc;
+      background: rgba(99, 102, 241, 0.15);
+      border: 1px solid rgba(165, 180, 252, 0.25);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+      margin-bottom: 18px;
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 14px;
+      align-items: end;
+    }
+
+    @media (max-width: 640px) {
+      form { grid-template-columns: 1fr; }
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .hint {
+      font-weight: 400;
+      font-size: 12px;
+      opacity: 0.8;
+    }
+
+    input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+    }
+
+    button.primary {
+      padding: 11px 20px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.05s;
+      height: 43px;
+      white-space: nowrap;
+    }
+
+    button.primary:hover { background: var(--accent-hover); }
+    button.primary:active { transform: translateY(1px); }
+
+    .presets-label {
+      margin: 18px 0 8px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .chip:hover {
+      border-color: var(--accent);
+      background: rgba(99, 102, 241, 0.18);
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .result-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .meta {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .badge.ok { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-border); }
+    .badge.warn { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-border); }
+    .badge.err { background: var(--err-bg); color: var(--err-text); border-color: var(--err-border); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 640px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .stat {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .reason-box {
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+
+    .reason-box.err { background: var(--err-bg); border-color: var(--err-border); color: #fecdd3; }
+    .reason-box.warn { background: var(--warn-bg); border-color: var(--warn-border); color: #fde68a; }
+
+    .endpoint-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .endpoint-bar a {
+      color: #a5b4fc;
+      text-decoration: none;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      word-break: break-all;
+    }
+
+    .endpoint-bar a:hover { text-decoration: underline; }
+
+    pre {
+      margin: 0;
+      padding: 14px;
+      border-radius: 10px;
+      background: #070b16;
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.5;
+      overflow-x: auto;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="eyebrow">Pincode Serviceability API</span>
+      <h1>Delivery &amp; Cash on Delivery Checker</h1>
+      <p class="subtitle">Check whether a 6-digit Indian pincode is serviceable and whether COD is allowed for the order amount.</p>
+    </header>
+
+    <section class="card">
+      <form id="check-form">
+        <div>
+          <label for="pincode">Pincode <span class="hint">(6 digits)</span></label>
+          <input id="pincode" name="pincode" type="text" value="560067" placeholder="e.g. 560067" autocomplete="off">
+        </div>
+        <div>
+          <label for="cod_amount">COD Amount ₹ <span class="hint">(optional = prepaid)</span></label>
+          <input id="cod_amount" name="cod_amount" type="text" value="1200" placeholder="Leave blank for prepaid" autocomplete="off">
+        </div>
+        <button class="primary" type="submit">Check</button>
+      </form>
+
+      <div class="presets-label">Quick test cases</div>
+      <div class="presets">
+        <button type="button" class="chip" data-pin="560067" data-amt="1200">560067 · ₹1,200 (Allowed)</button>
+        <button type="button" class="chip" data-pin="560067" data-amt="">560067 · Prepaid</button>
+        <button type="button" class="chip" data-pin="411001" data-amt="100">411001 · Duplicate conflict</button>
+        <button type="button" class="chip" data-pin="411045" data-amt="100">411045 · Blank limit</button>
+        <button type="button" class="chip" data-pin="560023" data-amt="100">560023 · Not serviceable</button>
+        <button type="button" class="chip" data-pin="560020" data-amt="5000">560020 · Exact limit (5000)</button>
+        <button type="button" class="chip" data-pin="560020" data-amt="5000.01">560020 · Over limit (5000.01)</button>
+        <button type="button" class="chip" data-pin="110001" data-amt="100">110001 · Unknown pincode</button>
+        <button type="button" class="chip" data-pin="560067" data-amt="nan">560067 · nan (400 error)</button>
+      </div>
+    </section>
+
+    <section id="result-card" class="card hidden">
+      <div class="result-header">
+        <div class="result-title">Result</div>
+        <div class="meta">
+          <span id="http-badge" class="badge ok">HTTP 200</span>
+          <span id="latency"></span>
+        </div>
+      </div>
+
+      <div id="stats-grid" class="grid">
+        <div class="stat">
+          <div class="stat-label">City</div>
+          <div id="stat-city" class="stat-value">—</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Delivery Serviceable</div>
+          <div id="stat-serviceable" class="stat-value">—</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Cash on Delivery</div>
+          <div id="stat-cod" class="stat-value">—</div>
+        </div>
+      </div>
+
+      <div id="reason-box" class="reason-box hidden"></div>
+
+      <div class="endpoint-bar">
+        <span>API Request: <a id="api-link" href="#" target="_blank" rel="noopener"></a></span>
+      </div>
+      <pre id="json-output"></pre>
+    </section>
+  </div>
+
+  <script>
+    const form = document.getElementById("check-form");
+    const pincodeInput = document.getElementById("pincode");
+    const amountInput = document.getElementById("cod_amount");
+    const resultCard = document.getElementById("result-card");
+    const httpBadge = document.getElementById("http-badge");
+    const latencyEl = document.getElementById("latency");
+    const statsGrid = document.getElementById("stats-grid");
+    const statCity = document.getElementById("stat-city");
+    const statServiceable = document.getElementById("stat-serviceable");
+    const statCod = document.getElementById("stat-cod");
+    const reasonBox = document.getElementById("reason-box");
+    const apiLink = document.getElementById("api-link");
+    const jsonOutput = document.getElementById("json-output");
+
+    function setReason(cls, code, text) {
+      reasonBox.className = `reason-box ${cls}`;
+      reasonBox.replaceChildren();
+      const strong = document.createElement("strong");
+      strong.textContent = code;
+      reasonBox.append(strong, document.createTextNode(` — ${text}`));
+    }
+
+    async function runCheck() {
+      const params = new URLSearchParams();
+      params.set("pincode", pincodeInput.value);
+      if (amountInput.value !== "") {
+        params.set("cod_amount", amountInput.value);
+      }
+
+      const url = `/serviceability?${params.toString()}`;
+      apiLink.href = url;
+      apiLink.textContent = url;
+
+      const t0 = performance.now();
+      const response = await fetch(url);
+      const elapsed = Math.round(performance.now() - t0);
+      const data = await response.json();
+
+      resultCard.classList.remove("hidden");
+      latencyEl.textContent = `${elapsed} ms`;
+      jsonOutput.textContent = JSON.stringify(data, null, 2);
+
+      if (!response.ok) {
+        httpBadge.className = "badge err";
+        httpBadge.textContent = `HTTP ${response.status}`;
+        statsGrid.classList.add("hidden");
+        setReason("err", data.error, data.message);
+        return;
+      }
+
+      statsGrid.classList.remove("hidden");
+      httpBadge.className = "badge ok";
+      httpBadge.textContent = `HTTP ${response.status}`;
+
+      statCity.textContent = data.city || "—";
+      statServiceable.innerHTML = data.serviceable
+        ? '<span class="badge ok">Yes</span>'
+        : '<span class="badge err">No</span>';
+
+      if (data.cod_allowed === null) {
+        statCod.innerHTML = '<span class="badge warn">Prepaid (not checked)</span>';
+      } else if (data.cod_allowed) {
+        statCod.innerHTML = '<span class="badge ok">Allowed</span>';
+      } else {
+        statCod.innerHTML = '<span class="badge err">Blocked</span>';
+      }
+
+      if (data.reason_code) {
+        setReason(data.serviceable ? "warn" : "err", data.reason_code, data.reason);
+      } else {
+        reasonBox.classList.add("hidden");
+      }
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      runCheck();
+    });
+
+    document.querySelectorAll(".chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        pincodeInput.value = btn.dataset.pin;
+        amountInput.value = btn.dataset.amt;
+        runCheck();
+      });
+    });
+
+    runCheck();
+  </script>
+</body>
+</html>

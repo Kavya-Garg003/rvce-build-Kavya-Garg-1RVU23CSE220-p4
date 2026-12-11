@@ -13,7 +13,7 @@ pip install -r requirements.txt
 python app.py
 ```
 
-Open <http://127.0.0.1:8000/serviceability?pincode=560067&cod_amount=1200>
+Open the web UI at <http://127.0.0.1:8000/> or call the JSON endpoint directly at <http://127.0.0.1:8000/serviceability?pincode=560067&cod_amount=1200>
 
 ```json
 {"pincode": "560067", "cod_amount": 1200.0, "city": "Bengaluru",

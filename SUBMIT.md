@@ -24,5 +24,5 @@ Keying a dict directly by pincode lets the last duplicate silently overwrite the
 
 ## What I would do with more time
 1. Move the data to PostgreSQL with `pincode` as primary key, rejecting duplicates at import.
-2. Return JSON for every error, add request logging and a health check.
+2. Add structured request logging and a dedicated health check.
 3. Serve with gunicorn in Docker, run tests in CI, then add auth and rate limits.

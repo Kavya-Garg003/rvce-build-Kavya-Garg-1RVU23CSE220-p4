@@ -28,5 +28,5 @@ def parse_amount(raw):
         return None
     value = raw.strip()
     if not AMOUNT.fullmatch(value) or Decimal(value) <= 0:
-        raise BadRequest("INVALID_AMOUNT", "cod_amount must be a positive number")
+        raise BadRequest("INVALID_AMOUNT", "cod_amount must be above 0, with at most 9 digits and 2 decimals")
     return Decimal(value)

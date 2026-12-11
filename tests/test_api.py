@@ -36,3 +36,17 @@ def test_ui_root():
     assert resp.status_code == 200
     assert "text/html" in resp.content_type
     assert b"/serviceability" in resp.data
+
+
+def test_unknown_pincode_status():
+    assert client.get("/serviceability?pincode=110001").status_code == 200
+
+
+def test_http_errors_return_json():
+    missing = client.get("/does-not-exist")
+    assert missing.status_code == 404
+    assert missing.get_json()["error"] == "Not Found"
+
+    wrong_method = client.post("/serviceability?pincode=560067")
+    assert wrong_method.status_code == 405
+    assert wrong_method.get_json()["error"] == "Method Not Allowed"

@@ -34,6 +34,7 @@ Open the web UI at <http://127.0.0.1:8000/> or call the JSON endpoint directly a
 | File | Job |
 |---|---|
 | `app.py` | HTTP endpoint and errors |
+| `templates/` | interactive web UI (`index.html`) |
 | `validators.py` | input checks |
 | `service.py` | business rules |
 | `repository.py` | CSV loading |

@@ -1,5 +1,6 @@
 """HTTP layer: UI root and serviceability endpoint."""
 from flask import Flask, jsonify, render_template, request
+from werkzeug.exceptions import HTTPException
 
 import policy
 from repository import load_pincodes
@@ -30,6 +31,10 @@ def create_app():
     @app.errorhandler(BadRequest)
     def bad_request(error):
         return jsonify(error=error.code, message=str(error)), 400
+
+    @app.errorhandler(HTTPException)
+    def http_error(error):
+        return jsonify(error=error.name, message=error.description), error.code
 
     return app
 

@@ -389,10 +389,24 @@
       apiLink.textContent = url;
 
       const t0 = performance.now();
-      const response = await fetch(url);
-      const elapsed = Math.round(performance.now() - t0);
-      const data = await response.json();
+      let response;
+      let data;
+      try {
+        response = await fetch(url);
+        data = await response.json();
+      } catch (err) {
+        const elapsed = Math.round(performance.now() - t0);
+        resultCard.classList.remove("hidden");
+        statsGrid.classList.add("hidden");
+        httpBadge.className = "badge err";
+        httpBadge.textContent = "Request failed";
+        latencyEl.textContent = `${elapsed} ms`;
+        jsonOutput.textContent = "";
+        setReason("err", "SERVER_ERROR", err.message || "Could not reach the server.");
+        return;
+      }
 
+      const elapsed = Math.round(performance.now() - t0);
       resultCard.classList.remove("hidden");
       latencyEl.textContent = `${elapsed} ms`;
       jsonOutput.textContent = JSON.stringify(data, null, 2);

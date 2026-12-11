@@ -6,9 +6,9 @@
 URL: http://127.0.0.1:8000/serviceability?pincode=560067&cod_amount=1200
 
 ## My first prompt
-Tool: Claude (JD, problem file and CSV attached). Opening words:
+Tool: Claude (JD, problem file, and p4_pincodes.csv attached).
 
-> i need u to deeply analyse this problem statement based on its requirement  and the problem statment follow the company tech stack and its rules n proncilples
+> Read the attached problem statement, JD, and p4_pincodes.csv carefully. Before writing any code, check the CSV and list any duplicate rows, missing values, or edge cases you find with their row numbers so I can decide the assumptions in ASSUMPTIONS.md first. Do not assume any business rules on your own. After I confirm the rules, help me build a Python and Flask API that loads the CSV using a relative path, keeps validation, rules, and data loading separate, and includes pytest tests.
 
 ## Assumptions I made
 Full table in [ASSUMPTIONS.md](ASSUMPTIONS.md). The top three:
